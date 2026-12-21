@@ -45,7 +45,7 @@ let
       pkief.material-icon-theme
     ])
     ++ [
-      marketplace.openai.chatgpt
+      #marketplace.openai.chatgpt
     ];
 in
 {

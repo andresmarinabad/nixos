@@ -18,7 +18,7 @@ El script automatiza:
 2. Asegurar que el repo tiene un commit válido (requisito de Nix para los flakes).
 3. Crear el enlace simbólico `/etc/nixos` → el repo clonado.
 4. Ejecutar `nixos-rebuild switch --flake .#home` (detecta si hay que activar flakes primero).
-5. Configurar Flathub e instalar Bambu Studio.
+5. Configurar Flathub e instalar Anycubic Slicer Next.
 
 > **Antes de ejecutar el script**, copia la clave age a `~/.ssh/master`. Sin ella el build falla al descifrar contraseñas y la clave SSH de GitHub.
 
@@ -73,6 +73,7 @@ hosts/<host>/
 
 - Nix con flakes y `nix-command` (ya en la config; el script lo activa si aún no están).
 - Secretos con [agenix](https://github.com/ryantm/agenix); clave age en `~/.ssh/master`.
+- Flatpak para instalar Anycubic Slicer Next.
 
 ## Rebuild
 

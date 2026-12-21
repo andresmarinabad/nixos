@@ -72,7 +72,7 @@ else
     --option experimental-features 'nix-command flakes'
 fi
 
-# ── 5. Repositorios personales ───────────────────────────────────────────────
+# ── 5. Repositorios personales ────────────────────────────────────────────────
 info "Configurando repositorios personales..."
 
 REPOS_DIR="$HOME/code/personal"
@@ -108,13 +108,23 @@ for repo in "${REPOS[@]}"; do
   clone_if_missing "$url" "$name"
 done
 
-# ── 6. Aplicaciones Flatpak ───────────────────────────────────────────────────────────────
+# ── 6. Aplicaciones Flatpak ──────────────────────────────────────────────────
 info "Configurando aplicaciones Flatpak..."
+
 flatpak remote-add --user --if-not-exists flathub \
   https://flathub.org/repo/flathub.flatpakrepo
 
-if ! flatpak info --user com.bambulab.BambuStudio >/dev/null 2>&1; then
-  flatpak install --user --noninteractive flathub com.bambulab.BambuStudio
+# Elimina Bambu Studio si estaba instalado por una versión anterior del bootstrap.
+if flatpak info --user com.bambulab.BambuStudio >/dev/null 2>&1; then
+  flatpak uninstall --user --noninteractive com.bambulab.BambuStudio
+fi
+
+# Anycubic Slicer Next se distribuye en un repositorio Flatpak comunitario.
+flatpak remote-add --user --if-not-exists anycubic-slicer \
+  https://minetech13.github.io/anycubic-slicer-next/anycubic-slicer.flatpakrepo
+
+if ! flatpak info --user io.github.minetech13.AnycubicSlicer >/dev/null 2>&1; then
+  flatpak install --user --noninteractive anycubic-slicer io.github.minetech13.AnycubicSlicer
 fi
 
 echo ""

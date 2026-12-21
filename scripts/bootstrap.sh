@@ -108,20 +108,6 @@ for repo in "${REPOS[@]}"; do
   clone_if_missing "$url" "$name"
 done
 
-# ── 6. Aplicaciones Flatpak (configuración inicial) ───────────────────────────
-info "Configurando Flatpak..."
-
-flatpak remote-add --user --if-not-exists flathub \
-  https://flathub.org/repo/flathub.flatpakrepo
-
-# Elimina Bambu Studio si estaba instalado por una versión anterior del bootstrap.
-if flatpak info --user com.bambulab.BambuStudio >/dev/null 2>&1; then
-  flatpak uninstall --user --noninteractive com.bambulab.BambuStudio
-fi
-
-# La instalación de Anycubic también está disponible de forma independiente.
-bash "$REPO_DIR/scripts/install-flatpaks.sh"
-
 echo ""
 echo "══════════════════════════════════════════"
 echo "  Bootstrap completado."

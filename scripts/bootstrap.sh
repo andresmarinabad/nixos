@@ -108,8 +108,8 @@ for repo in "${REPOS[@]}"; do
   clone_if_missing "$url" "$name"
 done
 
-# ── 6. Aplicaciones Flatpak ──────────────────────────────────────────────────
-info "Configurando aplicaciones Flatpak..."
+# ── 6. Aplicaciones Flatpak (configuración inicial) ───────────────────────────
+info "Configurando Flatpak..."
 
 flatpak remote-add --user --if-not-exists flathub \
   https://flathub.org/repo/flathub.flatpakrepo
@@ -119,13 +119,8 @@ if flatpak info --user com.bambulab.BambuStudio >/dev/null 2>&1; then
   flatpak uninstall --user --noninteractive com.bambulab.BambuStudio
 fi
 
-# Anycubic Slicer Next se distribuye en un repositorio Flatpak comunitario.
-flatpak remote-add --user --if-not-exists anycubic-slicer \
-  https://minetech13.github.io/anycubic-slicer-next/anycubic-slicer.flatpakrepo
-
-if ! flatpak info --user io.github.minetech13.AnycubicSlicer >/dev/null 2>&1; then
-  flatpak install --user --noninteractive anycubic-slicer io.github.minetech13.AnycubicSlicer
-fi
+# La instalación de Anycubic también está disponible de forma independiente.
+bash "$REPO_DIR/scripts/install-flatpaks.sh"
 
 echo ""
 echo "══════════════════════════════════════════"

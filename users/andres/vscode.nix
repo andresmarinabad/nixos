@@ -34,19 +34,16 @@ let
 
   };
 
-  vscodeExtensions =
-    (with pkgs.vscode-extensions; [
-      jnoortheen.nix-ide
-      esbenp.prettier-vscode
-      ms-python.python
-      eamodio.gitlens
-      hashicorp.terraform
-      redhat.vscode-yaml
-      pkief.material-icon-theme
-    ])
-    ++ [
-      #marketplace.openai.chatgpt
-    ];
+  vscodeExtensions = with pkgs.vscode-extensions; [
+    jnoortheen.nix-ide
+    esbenp.prettier-vscode
+    ms-python.python
+    eamodio.gitlens
+    hashicorp.terraform
+    redhat.vscode-yaml
+    pkief.material-icon-theme
+    # marketplace.openai.chatgpt
+  ];
 in
 {
   programs.vscode = {

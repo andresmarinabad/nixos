@@ -2,7 +2,7 @@
 
 [![Nix](https://github.com/andresmarinabad/nixos/actions/workflows/nix.yml/badge.svg?branch=main)](https://github.com/andresmarinabad/nixos/actions/workflows/nix.yml)
 
-Flake con un host: **home** (PC casa), dos usuarios: **andres** y **sara**.
+Flake con una configuración de host llamada **Nix** (equipo de casa, archivos en `hosts/home/`) y un usuario: **andres**.
 
 ## Instalación rápida
 
@@ -12,104 +12,71 @@ cd ~/code/personal/nixos
 ./scripts/bootstrap.sh
 ```
 
-El script automatiza:
+El bootstrap verifica la clave age, prepara el enlace `/etc/nixos`, activa la configuración `.#Nix` y después procesa la lista de repositorios personales definida en `scripts/bootstrap.sh`. Las entradas de ejemplo `REPO-1`, `REPO-2` y `REPO-3` se omiten hasta que se sustituyan por repositorios reales.
 
-1. Verificar la clave age (`~/.ssh/master`) — necesaria para descifrar secretos.
-2. Asegurar que el repo tiene un commit válido (requisito de Nix para los flakes).
-3. Crear el enlace simbólico `/etc/nixos` → el repo clonado.
-4. Ejecutar `nixos-rebuild switch --flake .#home` (detecta si hay que activar flakes primero).
-5. Configurar Flathub e instalar Anycubic Slicer Next.
+Antes de ejecutarlo, copia la clave age privada a `~/.ssh/master`. Es necesaria para descifrar la contraseña y la clave SSH de GitHub.
 
-> **Antes de ejecutar el script**, copia la clave age a `~/.ssh/master`. Sin ella el build falla al descifrar contraseñas y la clave SSH de GitHub.
-
-> **Hardware nuevo:** regenera `hosts/home/hardware-configuration.nix` y revisa
-> el UUID de `/mnt/data` en `modules/system/home/system.nix` antes del bootstrap.
-
-## Disko
-
-Cada host tiene su propia definición de discos en `hosts/<host>/disko.nix`.
-
-Esta configuración **no se importa en `configuration.nix`** y no forma parte del `nixos-rebuild` habitual. Se utiliza únicamente desde el instalador/Live ISO para particionar y montar el disco durante una instalación desde cero.
-
-### Instalación desde cero
-
-Arranca una ISO de NixOS y clona el repositorio:
+El bootstrap **no instala aplicaciones Flatpak**. Para configurar Flathub e instalar Anycubic Slicer Next, ejecuta su script por separado:
 
 ```bash
-git clone https://github.com/andresmarinabad/nixos ~/code/personal/nixos
-cd ~/code/personal/nixos
+./scripts/flatpak.sh
 ```
 
-Comprueba primero que `hosts/<host>/disko.nix` apunta al dispositivo correcto:
+## Hardware y discos
 
-```nix
-device = "/dev/nvme0n1";
-```
+El hardware del host está en `hosts/home/`. En un equipo nuevo, regenera `hosts/home/hardware-configuration.nix` y revisa el UUID de `/mnt/data` en `config/common/system.nix`.
 
-**ATENCIÓN:** ejecutar Disko en modo destructivo borra las particiones y los datos del disco indicado.
-
-Desde la ISO, ejecuta Disko con la configuración del host correspondiente y, después, instala NixOS siguiendo el procedimiento de instalación definido por el proyecto.
+La definición Disko está en `hosts/home/disko.nix`. No se importa en `configuration.nix` ni se usa durante los rebuilds normales; sirve para preparar el disco desde una ISO. Comprueba que `device` apunta al disco correcto antes de ejecutarla, ya que el modo indicado abajo destruye y formatea ese dispositivo.
 
 ```bash
 sudo nix \
   --experimental-features "nix-command flakes" \
   run github:nix-community/disko/latest -- \
   --mode destroy,format,mount \
-  ./hosts/<host>/disko.nix
+  ./hosts/home/disko.nix
 ```
 
-La configuración de Disko debe mantenerse sincronizada con:
-
-```text
-hosts/<host>/
-├── configuration.nix
-├── hardware-configuration.nix
-└── disko.nix
-```
-
-`configuration.nix` y `hardware-configuration.nix` describen el sistema NixOS que se ejecutará normalmente; `disko.nix` describe cómo preparar físicamente el disco para una instalación nueva.
-
-## Requisitos
-
-- Nix con flakes y `nix-command` (ya en la config; el script lo activa si aún no están).
-- Secretos con [agenix](https://github.com/ryantm/agenix); clave age en `~/.ssh/master`.
-- Flatpak para instalar Anycubic Slicer Next.
+Después de montar el sistema, continúa con la instalación de NixOS y la configuración de este repositorio.
 
 ## Rebuild
 
-Desde cualquier sitio:
+Desde cualquier directorio:
 
 ```bash
-nr   # alias de: nh os switch -H home
+nr   # nh os switch -H Nix
 ```
 
-Funciona gracias al enlace `/etc/nixos` → repo y a la configuración de `nh`.
+El alias usa el nombre de configuración `Nix`; `/etc/nixos` apunta al checkout de este repositorio.
 
 ## Secretos (agenix)
 
-Los secretos se cifran con la clave pública en `modules/agenix/secrets.nix` y se descifran en runtime con la clave privada `~/.ssh/master`.
+Los secretos cifrados están en `config/agenix/`. Se cifran para la clave pública declarada en `config/agenix/secrets.nix` y se descifran usando `~/.ssh/master`.
 
-Secretos declarados:
+- `pass-andres.age`: hash de contraseña de inicio de sesión.
+- `github-andres.age`: clave SSH privada, desplegada en `~/.ssh/andres`.
 
-- `pass-andres.age` / `pass-sara.age` — contraseñas de login
-- `github-andres.age` — clave SSH privada de GitHub (se coloca en `~/.ssh/andres`)
-
-Para añadir un secreto nuevo:
+Para añadir un secreto, desde la raíz del repositorio:
 
 ```bash
-agenix -e modules/agenix/nuevo-secreto.age
-# luego declararlo en modules/agenix/default.nix y secrets.nix
+nix run github:ryantm/agenix -- -e config/agenix/nuevo-secreto.age
 ```
 
-## Formatear Nix
+Añade la entrada correspondiente en `config/agenix/secrets.nix`, decláralo en `config/agenix/default.nix` y añade el archivo cifrado a Git.
+
+## Formato y CI
+
+Formatea los archivos Nix con:
 
 ```bash
 nix fmt
 ```
 
-## CI
+Para revisar patrones problemáticos y código Nix sin uso, ejecuta desde el repo:
 
-En cada push a `main`, GitHub Actions ejecuta:
+```bash
+nixlint
+```
 
-- `nix flake check --no-build`
-- dry-build de la config **home**
+El alias ejecuta `statix check .` y `deadnix --fail .`. `statix fix .` puede corregir automáticamente algunos patrones; revisa el diff antes de conservar esos cambios. `deadnix` se usa aquí solo para detectar código sin uso, sin borrarlo automáticamente.
+
+GitHub Actions ejecuta `nix flake check --no-build`, ambos linters y un dry-build de `nixosConfigurations.Nix` en cada push o pull request a `main`.

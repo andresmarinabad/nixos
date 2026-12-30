@@ -1,4 +1,4 @@
-{ ... }:
+_:
 
 {
   programs.zsh = {
@@ -10,6 +10,7 @@
     shellAliases = {
       v = "vim";
       ns = "nix-shell -p";
+      nixlint = "statix check . && deadnix --fail .";
 
       tg = "terragrunt";
       tgi = "terragrunt init --terragrunt-non-interactive";

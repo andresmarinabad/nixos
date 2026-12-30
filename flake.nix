@@ -96,6 +96,13 @@
         ];
       };
 
+      devShells.${system}.default = pkgs.mkShell {
+        packages = with pkgs; [
+          statix
+          deadnix
+        ];
+      };
+
       formatter.${system} = treefmt-nix.lib.mkWrapper pkgs {
         programs.nixfmt.enable = true;
       };

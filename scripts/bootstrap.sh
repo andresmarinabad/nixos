@@ -3,7 +3,7 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-HOST="home"
+HOST="Nix"
 
 info() { echo "  [✓] $*"; }
 warn() { echo "  [!] $*" >&2; }
@@ -93,6 +93,13 @@ clone_if_missing() {
   local url="$1"
   local name="$2"
   local destination="$REPOS_DIR/$name"
+
+  # These sample entries are intentionally kept as a template. Skip them until
+  # they are replaced with real repository URLs and directory names.
+  if [[ "$url" == *"REPO-"* || "$name" == REPO-* ]]; then
+    warn "Saltando marcador de repositorio: $name (edita REPOS en scripts/bootstrap.sh)"
+    return
+  fi
 
   if [[ -d "$destination/.git" ]]; then
     info "Repositorio $name ya existe"

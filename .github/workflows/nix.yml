@@ -21,5 +21,8 @@ jobs:
       - name: Check flake (evaluate)
         run: nix flake check --no-build --no-write-lock-file
 
-      - name: Dry-build home
-        run: nix build .#nixosConfigurations.home.config.system.build.toplevel --dry-run --no-write-lock-file
+      - name: Lint Nix
+        run: nix develop .# --command bash -c 'statix check . && deadnix --fail .'
+
+      - name: Dry-build Nix host
+        run: nix build .#nixosConfigurations.Nix.config.system.build.toplevel --dry-run --no-write-lock-file

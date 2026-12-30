@@ -10,8 +10,7 @@ let
         node = {
           id = toString id;
           type = "url";
-          name = item.name;
-          url = item.url;
+          inherit (item) name url;
           date_added = ts;
           date_modified = ts;
         };
@@ -28,7 +27,7 @@ let
               in
               {
                 nodes = acc.nodes ++ [ r.node ];
-                nextId = r.nextId;
+                inherit (r) nextId;
               }
             )
             {
@@ -41,12 +40,12 @@ let
         node = {
           id = toString id;
           type = "folder";
-          name = item.name;
+          inherit (item) name;
           date_added = ts;
           date_modified = ts;
           children = processed.nodes;
         };
-        nextId = processed.nextId;
+        inherit (processed) nextId;
       };
 
   # Convierte una lista de bookmarks/carpetas al JSON que espera Chromium/Brave.
@@ -63,7 +62,7 @@ let
             in
             {
               nodes = acc.nodes ++ [ r.node ];
-              nextId = r.nextId;
+              inherit (r) nextId;
             }
           )
           {

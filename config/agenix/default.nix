@@ -1,5 +1,5 @@
 # Declara aqui los secretos y donde estará el descifrado
-{ ... }:
+_:
 {
   # Solo descifrar con Master Key
   age.identityPaths = [ "/home/andres/.ssh/master" ];

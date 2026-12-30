@@ -5,7 +5,8 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
     # MEGAsync se mantiene estable para evitar recompilaciones
-    nixpkgs-megasync.url = "github:nixos/nixpkgs/9ae611a455b90cf061d8f332b977e387bda8e1ca";
+    nixpkgs-megasync.url = "github:nixos/nixpkgs/7fbcae15";
+    #nixpkgs-megasync.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     home-manager = {
       url = "github:nix-community/home-manager";

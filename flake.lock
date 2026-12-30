@@ -190,17 +190,17 @@
     },
     "nixpkgs-megasync": {
       "locked": {
-        "lastModified": 1781074563,
-        "narHash": "sha256-md8WlXOlfnIeHeOScMTTHFyf2d6iaTwPl2apR5EQ3P4=",
+        "lastModified": 1796393746,
+        "narHash": "sha256-I/rcVz23Rc7V1V5qcSPzEOPrCjiIkweEGLLrKdqhQn8=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "9ae611a455b90cf061d8f332b977e387bda8e1ca",
+        "rev": "7fbcae156cb2f3499f76146561b03a9014d7911d",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
+        "ref": "7fbcae15",
         "repo": "nixpkgs",
-        "rev": "9ae611a455b90cf061d8f332b977e387bda8e1ca",
         "type": "github"
       }
     },

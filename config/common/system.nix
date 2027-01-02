@@ -28,7 +28,7 @@ in
     127.0.0.1 flower.devops.lab
   '';
 
-  time.timeZone = "Europe/Madrid";
+  time.timeZone = "America/Puerto_Rico";
   i18n.defaultLocale = "en_US.UTF-8";
 
   i18n.extraLocaleSettings = {
@@ -111,6 +111,11 @@ in
     #"electron-39.8.10"
   ];
 
+  nix.settings.trusted-users = [
+    "root"
+    "andres"
+  ];
+
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
@@ -145,6 +150,7 @@ in
     ld = "lazydocker";
     lg = "lazygit";
     pl = "prismlauncher";
+    nixcheck = "nix run nixpkgs#nix-health";
   };
 
   services.displayManager.sddm = {
